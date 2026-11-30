@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KONNEKTOR // Co-op Mods</title>
+<meta name="description" content="Co-op mods for games that were never meant to have it. Open source, by KonnektorHUN1.">
+<meta name="theme-color" content="#070707">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23070707'/%3E%3Cpath d='M32 8c-12 0-20 8-20 19 0 6 3 10 6 12v7h28v-7c3-2 6-6 6-12C52 16 44 8 32 8z' fill='%23F0F0F0'/%3E%3Ccircle cx='24' cy='28' r='5' fill='%23D90429'/%3E%3Ccircle cx='40' cy='28' r='5' fill='%23D90429'/%3E%3C/svg%3E">
+
+<style>
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root {
+  --bg: #070707;
+  --card: #111111;
+  --card-2: #161616;
+  --line: #222222;
+  --line-2: #2e2e2e;
+  --bone: #F0F0F0;
+  --ash: #888888;
+  --ash-2: #5a5a5a;
+  --blood: #D90429;
+  --blood-hot: #FF1E1E;
+  --blood-glow: rgba(217, 4, 41, 0.35);
+  --display: "Oswald", "Impact", sans-serif;
+  --mono: "JetBrains Mono", "Consolas", monospace;
+  --goth: "UnifrakturMaguntia", serif;
+  --radius: 4px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --nav-h: 64px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 16px); }
+body {
+  background: var(--bg);
+  color: var(--bone);
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--blood); color: var(--bone); }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+img { display: block; max-width: 100%; }
+:focus-visible { outline: 1px solid var(--blood-hot); outline-offset: 3px; }
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: #1d1d1d; border: 2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: var(--blood); }
+html { scrollbar-color: #1d1d1d var(--bg); scrollbar-width: thin; }
+
+/* ============================================================
+   TEXTURE: film grain + scanlines + vignette
+   ============================================================ */
+.grain, .scan, .vignette { position: fixed; inset: 0; pointer-events: none; z-index: 100; }
+.grain {
+  inset: -50%;
+  width: 200%; height: 200%;
+  opacity: .07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 1.2s steps(6) infinite;
+}
+@keyframes grain {
+  0%,100% { transform: translate(0,0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -4%); }
+  60% { transform: translate(-4%, -1%); }
+  80% { transform: translate(3%, 3%); }
+}
+.scan {
+  background: repeating-linear-gradient(to bottom, rgba(255,255,255,.018) 0 1px, transparent 1px 3px);
+  mix-blend-mode: overlay;
+}
+.vignette { background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%); z-index: 99; }
+
+/* ============================================================
+   LAYOUT HELPERS
+   ============================================================ */
+.wrap { width: min(1240px, 100% - 40px); margin-inline: auto; }
+section { position: relative; padding: 110px 0; }
+.sec-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 40px; flex-wrap: wrap; }
+.sec-label { font-size: 12px; letter-spacing: .25em; color: var(--blood-hot); text-transform: uppercase; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+.sec-label::before { content: ""; width: 28px; height: 1px; background: var(--blood); }
+.sec-title { font-family: var(--display); font-weight: 700; font-size: clamp(36px, 6vw, 72px); line-height: .92; text-transform: uppercase; letter-spacing: -.01em; }
+.sec-title em { font-style: normal; color: transparent; -webkit-text-stroke: 1px var(--ash-2); }
+.mono-dim { color: var(--ash); font-size: 13px; }
+
+/* ============================================================
+   NAVBAR
+   ============================================================ */
+.nav {
+  position: sticky; top: 0; z-index: 50;
+  height: var(--nav-h);
+  background: rgba(7,7,7,.72);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid var(--line);
+}
+.nav .wrap { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.brand { display: flex; align-items: center; gap: 12px; font-family: var(--display); font-weight: 600; letter-spacing: .14em; font-size: 17px; }
+.brand svg { width: 34px; height: 34px; transition: transform .4s var(--ease), filter .4s; }
+.brand:hover svg { transform: rotate(-8deg) scale(1.06); filter: drop-shadow(0 0 8px var(--blood-glow)); }
+.brand small { font-family: var(--mono); font-size: 10px; color: var(--ash); letter-spacing: .1em; display: block; margin-top: -2px; }
+.nav-links { display: flex; gap: 6px; }
+.nav-links a {
+  font-size: 12px; letter-spacing: .12em; color: var(--ash);
+  padding: 8px 12px; border: 1px solid transparent; transition: .25s var(--ease);
+}
+.nav-links a:hover { color: var(--bone); border-color: var(--line-2); }
+.nav-links a span { color: var(--blood); }
+.status { display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: .14em; color: var(--ash); border: 1px solid var(--line); padding: 6px 12px; }
+.status b { color: var(--bone); font-weight: 500; }
+.pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--blood-hot); position: relative; box-shadow: 0 0 8px var(--blood-hot); }
+.pulse::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid var(--blood-hot); animation: ping 1.8s var(--ease) infinite; }
+@keyframes ping { 0% { transform: scale(.5); opacity: 1; } 100% { transform: scale(2.2); opacity: 0; } }
+.menu-btn { display: none; width: 40px; height: 40px; border: 1px solid var(--line-2); align-items: center; justify-content: center; }
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero { padding: 90px 0 0; min-height: calc(100vh - var(--nav-h)); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+.hero-grid-bg {
+  position: absolute; inset: 0; z-index: -1; opacity: .5;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse at 30% 40%, #000 10%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at 30% 40%, #000 10%, transparent 70%);
+}
+.hero-glow { position: absolute; width: 640px; height: 640px; right: -160px; top: 40px; z-index: -1; background: radial-gradient(circle, rgba(217,4,41,.18), transparent 65%); filter: blur(20px); }
+.hero-meta { display: flex; gap: 22px; flex-wrap: wrap; font-size: 12px; color: var(--ash); letter-spacing: .12em; margin-bottom: 28px; }
+.hero-meta span { display: flex; align-items: center; gap: 8px; }
+.hero-meta i { color: var(--blood-hot); font-style: normal; }
+.hero h1 {
+  font-family: var(--display); font-weight: 700; text-transform: uppercase;
+  font-size: clamp(64px, 15vw, 220px); line-height: .82; letter-spacing: -.03em;
+  position: relative;
+}
+.hero h1 .line { display: block; }
+.hero h1 .outline { color: transparent; -webkit-text-stroke: 2px var(--bone); }
+.hero h1 .red { color: var(--blood); text-shadow: 0 0 40px var(--blood-glow); }
+/* Name in the gothic font, same colors + glitch as before */
+.hero h1.goth-name {
+  font-family: var(--goth); font-weight: 400; text-transform: none;
+  font-size: clamp(54px, 12.5vw, 200px); line-height: 1; letter-spacing: 0;
+  white-space: nowrap;
+}
+.glitch { position: relative; display: inline-block; }
+.glitch::before, .glitch::after {
+  content: attr(data-text); position: absolute; inset: 0; pointer-events: none;
+}
+.glitch::before { color: var(--blood-hot); clip-path: inset(0 0 60% 0); transform: translate(-3px, 0); opacity: 0; animation: glitch 6s infinite steps(1); }
+.glitch::after { color: #6ef; clip-path: inset(55% 0 0 0); transform: translate(3px, 0); opacity: 0; animation: glitch 6s .1s infinite steps(1); mix-blend-mode: screen; }
+@keyframes glitch {
+  0%, 93%, 100% { opacity: 0; transform: translate(0); }
+  94% { opacity: .8; transform: translate(-4px, 1px); }
+  96% { opacity: .6; transform: translate(4px, -1px); }
+  98% { opacity: .8; transform: translate(-2px, 0); }
+}
+.hero-goth { font-family: var(--goth); font-size: clamp(22px, 3vw, 34px); color: var(--ash); margin: 18px 0 0 6px; }
+.hero-row { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: end; margin-top: 44px; }
+.hero-sub { font-size: 15px; color: var(--ash); max-width: 520px; }
+.hero-sub strong { color: var(--bone); font-weight: 500; }
+.terminal {
+  margin-top: 22px; font-size: 13px; color: var(--bone);
+  border-left: 2px solid var(--blood); padding: 6px 0 6px 14px; min-height: 34px;
+}
+.terminal .prompt { color: var(--blood-hot); }
+.caret { display: inline-block; width: 8px; height: 15px; background: var(--blood-hot); vertical-align: -2px; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.cta-row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* Buttons */
+.btn {
+  --h: 52px;
+  height: var(--h); padding: 0 26px; display: inline-flex; align-items: center; gap: 12px;
+  font-family: var(--display); font-weight: 600; font-size: 15px; letter-spacing: .14em; text-transform: uppercase;
+  border: 1px solid var(--line-2); position: relative; overflow: hidden; isolation: isolate;
+  transition: color .3s var(--ease), border-color .3s var(--ease), box-shadow .3s var(--ease), transform .2s var(--ease);
+}
+.btn svg { width: 18px; height: 18px; transition: transform .3s var(--ease); }
+.btn:hover svg { transform: translateX(3px); }
+.btn:active { transform: translateY(1px); }
+.btn-red { background: var(--blood); border-color: var(--blood); color: var(--bone); box-shadow: 0 0 0 0 var(--blood-glow); }
+.btn-red::before { content: ""; position: absolute; inset: 0; background: var(--blood-hot); transform: translateX(-101%); transition: transform .35s var(--ease); z-index: -1; }
+.btn-red:hover::before { transform: translateX(0); }
+.btn-red:hover { box-shadow: 0 10px 40px -8px var(--blood-glow); }
+.btn-ghost { color: var(--bone); background: rgba(255,255,255,.02); }
+.btn-ghost:hover { border-color: var(--bone); }
+.btn-sm { --h: 38px; padding: 0 14px; font-size: 12px; gap: 8px; }
+.btn-sm svg { width: 15px; height: 15px; }
+.btn[aria-disabled="true"] { opacity: .35; pointer-events: none; }
+
+/* Marquee */
+.marquee { border-block: 1px solid var(--line); background: #0a0a0a; overflow: hidden; white-space: nowrap; position: relative; }
+.marquee-track { display: inline-flex; animation: marquee 38s linear infinite; padding: 16px 0; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.marquee-track span { font-family: var(--display); font-size: 20px; letter-spacing: .18em; text-transform: uppercase; color: var(--ash-2); padding: 0 18px; }
+.marquee-track span.hot { color: var(--bone); }
+.marquee-track span.sep { color: var(--blood); }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* ============================================================
+   FILTER BAR
+   ============================================================ */
+.filters { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+  padding: 9px 14px; border: 1px solid var(--line-2); color: var(--ash);
+  display: inline-flex; align-items: center; gap: 8px; transition: .25s var(--ease);
+}
+.chip .n { font-size: 10px; color: var(--ash-2); }
+.chip:hover { color: var(--bone); border-color: var(--ash-2); }
+.chip.active { background: var(--blood); border-color: var(--blood); color: var(--bone); box-shadow: 0 0 24px -6px var(--blood-glow); }
+.chip.active .n { color: rgba(255,255,255,.7); }
+
+/* ============================================================
+   MOD BENTO GRID
+   ============================================================ */
+.bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+.card {
+  grid-column: span 6;
+  background: linear-gradient(180deg, var(--card-2), var(--card));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  display: flex; flex-direction: column;
+  position: relative; overflow: hidden; cursor: pointer;
+  transition: border-color .35s var(--ease), transform .35s var(--ease), box-shadow .35s var(--ease);
+  animation: rise .7s var(--ease) backwards;
+}
+.card.featured { grid-column: span 12; flex-direction: row; }
+.card.featured .thumb { flex: 1.15; aspect-ratio: auto; min-height: 380px; }
+.card.featured .body { flex: 1; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+.card:hover { border-color: #3a0a12; transform: translateY(-3px); box-shadow: 0 24px 60px -24px rgba(217,4,41,.35), 0 0 0 1px rgba(217,4,41,.25); }
+.card::after { /* corner tick */
+  content: ""; position: absolute; top: 10px; right: 10px; width: 12px; height: 12px;
+  border-top: 1px solid var(--ash-2); border-right: 1px solid var(--ash-2); transition: border-color .3s;
+}
+.card:hover::after { border-color: var(--blood-hot); }
+
+.thumb { position: relative; aspect-ratio: 16/8; overflow: hidden; background: #0c0c0c; border-bottom: 1px solid var(--line); }
+.card.featured .thumb { border-bottom: 0; border-right: 1px solid var(--line); }
+.thumb-img { position: absolute; inset: 0; background-size: cover; background-position: center; transition: transform .9s var(--ease), filter .6s; filter: grayscale(.6) contrast(1.1) brightness(.8); }
+.card:hover .thumb-img { transform: scale(1.07); filter: grayscale(0) contrast(1.15) brightness(.9); }
+.thumb::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,.85) 100%), linear-gradient(0deg, rgba(7,7,7,.9), transparent 55%); transition: opacity .5s; }
+.card:hover .thumb::before { opacity: .75; }
+/* Generated placeholder art when no image is set */
+.thumb-ph { position: absolute; inset: 0; display: grid; place-items: center; transition: transform .9s var(--ease); }
+.card:hover .thumb-ph { transform: scale(1.07); }
+.thumb-ph .big { font-family: var(--display); font-weight: 700; font-size: clamp(70px, 10vw, 150px); color: transparent; -webkit-text-stroke: 1px #2c2c2c; letter-spacing: -.02em; text-transform: uppercase; white-space: nowrap; }
+.thumb-ph .stripes { position: absolute; inset: 0; background: repeating-linear-gradient(-45deg, transparent 0 22px, rgba(217,4,41,.05) 22px 23px); }
+.thumb-ph .orb { position: absolute; width: 60%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(217,4,41,.22), transparent 65%); }
+.thumb-top { position: absolute; z-index: 2; top: 14px; left: 14px; right: 34px; display: flex; gap: 8px; flex-wrap: wrap; }
+.thumb-bottom { position: absolute; z-index: 2; left: 16px; right: 16px; bottom: 14px; display: flex; justify-content: space-between; align-items: end; font-size: 11px; color: var(--ash); letter-spacing: .1em; }
+.open-hint { display: inline-flex; align-items: center; gap: 6px; opacity: 0; transform: translateY(6px); transition: .35s var(--ease); color: var(--bone); }
+.open-hint svg { width: 14px; height: 14px; }
+.card:hover .open-hint { opacity: 1; transform: none; }
+
+.tag {
+  font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase;
+  padding: 4px 8px; border: 1px solid var(--line-2); background: rgba(7,7,7,.75);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); color: var(--bone);
+}
+.tag.game { border-color: rgba(217,4,41,.6); color: var(--blood-hot); }
+.tag.ver { font-weight: 500; }
+.tag.wip { color: #f4c542; border-color: rgba(244,197,66,.45); }
+.tag.live { color: #5be08f; border-color: rgba(91,224,143,.4); }
+
+.body { padding: 24px 24px 22px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
+.card h3 { font-family: var(--display); font-weight: 700; font-size: 30px; line-height: 1; text-transform: uppercase; letter-spacing: .01em; transition: color .3s; }
+.card.featured h3 { font-size: clamp(34px, 4vw, 52px); }
+.card:hover h3 { color: #fff; text-shadow: 0 0 24px rgba(255,30,30,.25); }
+.desc { color: var(--ash); font-size: 14px; }
+.feats { list-style: none; display: grid; gap: 7px; font-size: 13px; }
+.feats li { display: flex; gap: 10px; align-items: baseline; }
+.feats li::before { content: "▸"; color: var(--blood); flex: none; }
+.metrics { display: flex; gap: 0; border: 1px solid var(--line); margin-top: auto; }
+.metric { flex: 1; padding: 10px 12px; border-right: 1px solid var(--line); }
+.metric:last-child { border-right: 0; }
+.metric .k { font-size: 10px; letter-spacing: .14em; color: var(--ash-2); text-transform: uppercase; }
+.metric .v { font-size: 16px; font-weight: 500; display: flex; align-items: center; gap: 6px; }
+.metric .v .ic { color: var(--blood-hot); }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.actions .btn { flex: 1; justify-content: center; min-width: 150px; }
+
+.empty { grid-column: 1 / -1; padding: 60px; text-align: center; border: 1px dashed var(--line-2); color: var(--ash); }
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+.modal { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px; visibility: hidden; }
+.modal.open { visibility: visible; }
+.modal-bg { position: absolute; inset: 0; background: rgba(0,0,0,.7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); opacity: 0; transition: opacity .35s var(--ease); }
+.modal.open .modal-bg { opacity: 1; }
+.modal-box {
+  position: relative; width: min(860px, 100%); max-height: min(88vh, 900px); overflow: auto;
+  background: rgba(14,14,14,.92); border: 1px solid var(--line-2); border-radius: var(--radius);
+  box-shadow: 0 40px 120px -20px rgba(0,0,0,.9), 0 0 0 1px rgba(217,4,41,.15), 0 0 80px -30px var(--blood-glow);
+  opacity: 0; transform: translateY(24px) scale(.98); transition: .4s var(--ease);
+}
+.modal.open .modal-box { opacity: 1; transform: none; }
+.modal-head { position: sticky; top: 0; z-index: 2; padding: 26px 28px 20px; border-bottom: 1px solid var(--line); background: rgba(14,14,14,.95); backdrop-filter: blur(10px); }
+.modal-head h2 { font-family: var(--display); font-size: clamp(30px, 5vw, 46px); line-height: 1; text-transform: uppercase; margin-top: 12px; }
+.modal-close { position: absolute; top: 18px; right: 18px; width: 40px; height: 40px; border: 1px solid var(--line-2); display: grid; place-items: center; transition: .25s; }
+.modal-close:hover { border-color: var(--blood-hot); color: var(--blood-hot); transform: rotate(90deg); }
+.tabs { display: flex; gap: 4px; margin-top: 18px; }
+.tab { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; padding: 8px 14px; color: var(--ash); border-bottom: 2px solid transparent; transition: .2s; }
+.tab:hover { color: var(--bone); }
+.tab.active { color: var(--bone); border-color: var(--blood); }
+.modal-body { padding: 26px 28px 30px; }
+.pane { display: none; animation: rise .4s var(--ease); }
+.pane.active { display: block; }
+.pane h4 { font-family: var(--display); font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: var(--ash); margin: 26px 0 12px; }
+.pane h4:first-child { margin-top: 0; }
+.steps { list-style: none; counter-reset: s; display: grid; gap: 12px; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; gap: 12px; font-size: 14px; }
+.steps li::before { content: counter(s, decimal-leading-zero); color: var(--blood-hot); font-weight: 700; border-right: 1px solid var(--line-2); }
+.cmd { display: flex; align-items: stretch; border: 1px solid var(--line-2); background: #0a0a0a; margin-top: 4px; }
+.cmd code { flex: 1; padding: 12px 14px; font-size: 13px; color: var(--bone); overflow-x: auto; white-space: nowrap; }
+.cmd code::before { content: "> "; color: var(--blood); }
+.copy { padding: 0 16px; border-left: 1px solid var(--line-2); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ash); display: flex; align-items: center; gap: 8px; transition: .2s; white-space: nowrap; }
+.copy svg { width: 14px; height: 14px; }
+.copy:hover { color: var(--bone); background: #141414; }
+.copy.ok { color: #5be08f; }
+.log { list-style: none; border-left: 1px solid var(--line-2); margin-left: 6px; }
+.log li { position: relative; padding: 0 0 18px 22px; font-size: 14px; color: var(--ash); }
+.log li::before { content: ""; position: absolute; left: -5px; top: 7px; width: 9px; height: 9px; background: var(--bg); border: 1px solid var(--ash-2); }
+.log li:first-child::before { background: var(--blood); border-color: var(--blood); box-shadow: 0 0 10px var(--blood-glow); }
+.log li b { display: inline-block; min-width: 72px; color: var(--bone); font-weight: 500; }
+.deps { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.dep { border: 1px solid var(--line); padding: 14px; background: #0c0c0c; }
+.dep .k { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--ash-2); }
+.dep .v { font-size: 14px; margin-top: 2px; }
+.dep a.v { color: var(--blood-hot); display: inline-flex; gap: 6px; align-items: center; }
+.dep a.v:hover { text-decoration: underline; }
+.note { margin-top: 18px; padding: 12px 14px; border: 1px solid rgba(244,197,66,.25); background: rgba(244,197,66,.04); font-size: 13px; color: #d8c48a; display: flex; gap: 10px; }
+.note svg { width: 16px; height: 16px; flex: none; margin-top: 3px; }
+.modal-foot { display: flex; gap: 10px; flex-wrap: wrap; padding: 0 28px 28px; }
+
+/* ============================================================
+   ARSENAL / LOADOUT
+   ============================================================ */
+.loadout { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+.tool {
+  border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  padding: 22px 20px; position: relative; overflow: hidden; transition: background .3s;
+}
+.tool::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--blood); transform: scaleY(0); transform-origin: bottom; transition: transform .35s var(--ease); }
+.tool:hover { background: #0e0e0e; }
+.tool:hover::before { transform: scaleY(1); }
+.tool .idx { font-size: 10px; color: var(--ash-2); letter-spacing: .14em; }
+.tool .name { font-family: var(--display); font-weight: 600; font-size: 22px; text-transform: uppercase; margin-top: 18px; line-height: 1.05; }
+.tool .kind { font-size: 11px; color: var(--ash); letter-spacing: .1em; text-transform: uppercase; margin-top: 4px; }
+.tool .ic { position: absolute; top: 18px; right: 18px; color: var(--ash-2); transition: color .3s, transform .3s; }
+.tool .ic svg { width: 20px; height: 20px; }
+.tool:hover .ic { color: var(--blood-hot); transform: rotate(-6deg); }
+.bar { height: 2px; background: var(--line); margin-top: 16px; }
+.bar i { display: block; height: 100%; background: var(--bone); width: 0; transition: width 1.2s var(--ease); }
+.tool:hover .bar i { background: var(--blood-hot); }
+
+/* ============================================================
+   GITHUB BLOCK
+   ============================================================ */
+.gh { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
+.gh-card { border: 1px solid var(--line); background: rgba(17,17,17,.6); padding: 32px; position: relative; overflow: hidden; }
+.gh-card h3 { font-family: var(--display); font-size: clamp(30px, 4vw, 44px); line-height: 1; text-transform: uppercase; }
+.gh-card p { color: var(--ash); margin: 14px 0 24px; max-width: 460px; }
+.gh-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.gh-stat { border: 1px solid var(--line); padding: 22px; background: #0c0c0c; }
+.gh-stat .v { font-family: var(--display); font-size: 48px; font-weight: 700; line-height: 1; }
+.gh-stat .k { font-size: 11px; color: var(--ash); letter-spacing: .14em; text-transform: uppercase; margin-top: 8px; }
+.gh-card .skull-bg { position: absolute; right: -40px; bottom: -50px; width: 260px; opacity: .05; }
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer { border-top: 1px solid var(--line); padding: 70px 0 40px; position: relative; overflow: hidden; }
+.foot-top { display: flex; justify-content: space-between; gap: 30px; flex-wrap: wrap; align-items: start; position: relative; z-index: 1; }
+.foot-sign { font-family: var(--goth); font-size: 30px; color: var(--bone); }
+.foot-sign + p { color: var(--ash); font-size: 13px; margin-top: 6px; }
+.socials { display: flex; gap: 10px; flex-wrap: wrap; }
+.social { display: inline-flex; align-items: center; gap: 10px; padding: 12px 16px; border: 1px solid var(--line-2); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--ash); transition: .25s var(--ease); }
+.social svg { width: 16px; height: 16px; }
+.social:hover { color: var(--bone); border-color: var(--blood); box-shadow: 0 0 24px -8px var(--blood-glow); }
+.watermark { font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: clamp(48px, 11vw, 170px); line-height: .85; letter-spacing: -.02em; color: transparent; -webkit-text-stroke: 1px #191919; white-space: nowrap; margin-top: 60px; user-select: none; text-align: center; }
+.foot-bot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 11px; color: var(--ash-2); letter-spacing: .1em; margin-top: 28px; }
+
+/* Toast */
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 20px); z-index: 300; background: var(--card); border: 1px solid var(--line-2); border-left: 2px solid var(--blood); padding: 12px 18px; font-size: 13px; opacity: 0; transition: .35s var(--ease); pointer-events: none; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Reveal on scroll */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+.reveal.in { opacity: 1; transform: none; }
+
+/* ============================================================
+   ANIMATED BACKGROUND
+   ============================================================ */
+#embers { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; }
+.fog { position: fixed; inset: 0; z-index: -3; pointer-events: none; overflow: hidden; }
+.fog i { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .55; mix-blend-mode: screen; }
+.fog i:nth-child(1) { width: 60vw; height: 60vw; left: -15vw; top: -10vw; background: radial-gradient(circle, rgba(217,4,41,.22), transparent 60%); animation: drift1 26s ease-in-out infinite alternate; }
+.fog i:nth-child(2) { width: 50vw; height: 50vw; right: -15vw; top: 30vh; background: radial-gradient(circle, rgba(120,0,20,.28), transparent 60%); animation: drift2 32s ease-in-out infinite alternate; }
+.fog i:nth-child(3) { width: 70vw; height: 40vw; left: 20vw; bottom: -20vw; background: radial-gradient(ellipse, rgba(80,80,80,.12), transparent 60%); animation: drift3 40s ease-in-out infinite alternate; }
+@keyframes drift1 { to { transform: translate(25vw, 30vh) scale(1.3); } }
+@keyframes drift2 { to { transform: translate(-35vw, -20vh) scale(.8); } }
+@keyframes drift3 { to { transform: translate(-20vw, -30vh) scale(1.2); } }
+/* CRT sweep line rolling down the screen */
+.sweep { position: fixed; left: 0; right: 0; height: 140px; top: -140px; z-index: 98; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(255,255,255,.025) 50%, transparent); animation: sweep 7s linear infinite; }
+@keyframes sweep { to { transform: translateY(calc(100vh + 140px)); } }
+/* Hero grid scrolls toward the viewer */
+.hero-grid-bg { animation: gridMove 6s linear infinite; }
+@keyframes gridMove { to { background-position: 0 64px, 64px 0; } }
+.hero-glow { animation: breathe 5s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .55; transform: scale(1.12); } }
+
+/* ============================================================
+   BOOT SCREEN
+   ============================================================ */
+.boot { position: fixed; inset: 0; z-index: 500; background: var(--bg); display: grid; place-items: center; transition: clip-path .9s cubic-bezier(.77,0,.18,1); clip-path: inset(0 0 0 0); }
+.boot.done { clip-path: inset(0 0 100% 0); }
+.boot-inner { width: min(420px, 80vw); }
+.boot-skull { width: 64px; height: 64px; color: var(--bone); animation: skullPulse .5s steps(2) infinite; display: block; margin-bottom: 22px; }
+@keyframes skullPulse { 50% { color: var(--blood-hot); filter: drop-shadow(0 0 12px var(--blood-glow)); } }
+.boot-lines { font-size: 12px; color: var(--ash); min-height: 96px; letter-spacing: .06em; }
+.boot-lines div::before { content: "> "; color: var(--blood); }
+.boot-lines .ok { color: #5be08f; }
+.boot-bar { height: 2px; background: var(--line); margin-top: 14px; overflow: hidden; }
+.boot-bar i { display: block; height: 100%; width: 0; background: var(--blood-hot); box-shadow: 0 0 12px var(--blood-hot); transition: width .2s; }
+
+/* ============================================================
+   CURSOR + PROGRESS
+   ============================================================ */
+.progress { position: fixed; top: 0; left: 0; height: 2px; width: 100%; z-index: 120; background: linear-gradient(90deg, var(--blood), var(--blood-hot)); transform-origin: 0 50%; transform: scaleX(0); box-shadow: 0 0 10px var(--blood-hot); }
+.cursor-dot, .cursor-ring { position: fixed; top: 0; left: 0; z-index: 400; pointer-events: none; border-radius: 50%; opacity: 0; transition: opacity .3s, width .3s var(--ease), height .3s var(--ease), border-color .3s, background .3s; }
+.cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: var(--blood-hot); box-shadow: 0 0 10px var(--blood-hot); }
+.cursor-ring { width: 36px; height: 36px; margin: -18px 0 0 -18px; border: 1px solid rgba(240,240,240,.35); }
+.cursor-ring.hot { width: 64px; height: 64px; margin: -32px 0 0 -32px; border-color: var(--blood-hot); background: rgba(217,4,41,.08); }
+body.has-cursor .cursor-dot, body.has-cursor .cursor-ring { opacity: 1; }
+
+/* ============================================================
+   HERO MOTION
+   ============================================================ */
+.goth-name .ch { display: inline-block; opacity: 0; transform: translateY(60%) rotate(8deg); filter: blur(12px); }
+.goth-name.go .ch { animation: chIn .9s var(--ease) forwards; animation-delay: calc(var(--d) * 55ms); }
+@keyframes chIn { to { opacity: 1; transform: none; filter: blur(0); } }
+.goth-name .red .ch { animation-name: chIn, flicker; animation-duration: .9s, 5s; animation-delay: calc(var(--d) * 55ms), 2s; animation-iteration-count: 1, infinite; animation-fill-mode: forwards, none; }
+@keyframes flicker { 0%, 89%, 100% { opacity: 1; } 90% { opacity: .2; } 91% { opacity: 1; } 93% { opacity: .4; } 94% { opacity: 1; } }
+.goth-name .ch:hover { color: var(--blood-hot); transform: translateY(-6%) !important; transition: .2s; }
+.hero-parallax { transition: transform .6s cubic-bezier(.2,.8,.2,1); will-change: transform; }
+.fade-up { opacity: 0; transform: translateY(20px); }
+.go .fade-up, .fade-up.go { animation: rise2 .8s var(--ease) forwards; }
+@keyframes rise2 { to { opacity: 1; transform: none; } }
+
+/* Caution-tape marquees */
+.tapes { margin-top: 80px; padding: 30px 0; position: relative; overflow: hidden; }
+.tape-a { transform: rotate(-2deg) scale(1.05) skewX(var(--skew, 0deg)); z-index: 2; box-shadow: 0 20px 40px -10px rgba(0,0,0,.8); }
+.tape-b { position: absolute !important; left: 0; right: 0; top: 30px; transform: rotate(2.2deg) scale(1.05) skewX(calc(var(--skew, 0deg) * -1)); background: var(--blood) !important; border-color: var(--blood-hot) !important; z-index: 1; }
+.tape-b .marquee-track span { color: #070707; font-weight: 700; }
+.tape-b .marquee-track span.sep { color: rgba(7,7,7,.55); }
+.marquee-track.rev { animation-direction: reverse; animation-duration: 46s; }
+
+/* ============================================================
+   CARD MOTION: 3D tilt + light sheen
+   ============================================================ */
+.bento { perspective: 1400px; }
+.card { transform-style: preserve-3d; transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0)); }
+.card:hover { transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px); transition: border-color .35s, box-shadow .35s, transform .12s linear; }
+.shine { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .4s;
+  background: radial-gradient(500px circle at var(--mx, 50%) var(--my, 50%), rgba(255,30,30,.13), transparent 40%); }
+.card:hover .shine { opacity: 1; }
+.card .thumb::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(transparent 0 48%, rgba(217,4,41,.18) 50%, transparent 52% 100%); background-size: 100% 300%; animation: scanCard 3.5s linear infinite; opacity: 0; transition: opacity .4s; }
+.card:hover .thumb::after { opacity: 1; }
+@keyframes scanCard { from { background-position: 0 100%; } to { background-position: 0 -200%; } }
+.thumb-ph .orb { animation: breathe 4s ease-in-out infinite; }
+.thumb-ph .stripes { animation: stripes 2.5s linear infinite; }
+@keyframes stripes { to { background-position: 46px 0; } }
+.tag.live, .tag.wip { animation: tagBlink 2.4s ease-in-out infinite; }
+@keyframes tagBlink { 50% { box-shadow: 0 0 14px -2px currentColor; } }
+.btn-red { animation: btnGlow 2.8s ease-in-out infinite; }
+@keyframes btnGlow { 50% { box-shadow: 0 0 28px -6px var(--blood-glow); } }
+.btn { will-change: transform; }
+
+/* Nav links: animated underline */
+.nav-links a { position: relative; }
+.nav-links a::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 4px; height: 1px; background: var(--blood-hot); transform: scaleX(0); transform-origin: right; transition: transform .35s var(--ease); }
+.nav-links a:hover::after { transform: scaleX(1); transform-origin: left; }
+.brand svg { animation: skullIdle 6s ease-in-out infinite; }
+@keyframes skullIdle { 0%, 92%, 100% { transform: none; } 94% { transform: rotate(-10deg) scale(1.1); } 96% { transform: rotate(8deg) scale(1.1); } }
+
+/* Arsenal stagger */
+.loadout .tool { opacity: 0; transform: translateY(20px) scale(.96); }
+.loadout.in .tool { animation: rise2 .6s var(--ease) forwards; animation-delay: calc(var(--i) * 60ms); }
+.tool:hover .name { animation: jitter .3s steps(2) 2; }
+@keyframes jitter { 50% { transform: translateX(2px); text-shadow: -2px 0 var(--blood-hot), 2px 0 #6ef; } }
+.gh-stat { transition: border-color .3s, transform .3s var(--ease); }
+.gh-stat:hover { border-color: var(--blood); transform: translateY(-4px); }
+.gh-card .skull-bg { animation: floaty 7s ease-in-out infinite; }
+@keyframes floaty { 50% { transform: translateY(-14px) rotate(-4deg); } }
+.watermark { background: linear-gradient(90deg, #191919 0 40%, var(--blood) 50%, #191919 60% 100%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; animation: wmSweep 6s linear infinite; }
+@keyframes wmSweep { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+
+/* Occasional whole-screen glitch */
+body.glitching main { animation: screenGlitch .28s steps(3); }
+@keyframes screenGlitch {
+  0% { transform: translate(0); filter: none; }
+  33% { transform: translate(-6px, 2px) skewX(2deg); filter: hue-rotate(-20deg) saturate(2); }
+  66% { transform: translate(5px, -2px); filter: contrast(1.6) brightness(1.2); }
+  100% { transform: translate(0); filter: none; }
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 980px) {
+  .card, .card.featured { grid-column: span 12; }
+  .card.featured { flex-direction: column; }
+  .card.featured .thumb { min-height: 0; aspect-ratio: 16/8; border-right: 0; border-bottom: 1px solid var(--line); }
+  .hero-row { grid-template-columns: 1fr; }
+  .cta-row { justify-content: flex-start; }
+  .gh { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  section { padding: 80px 0; }
+  .menu-btn { display: inline-flex; }
+  .nav-links { position: absolute; top: var(--nav-h); left: 0; right: 0; flex-direction: column; gap: 0; background: rgba(7,7,7,.96); border-bottom: 1px solid var(--line); padding: 8px 20px 16px; transform: translateY(-8px); opacity: 0; pointer-events: none; transition: .25s var(--ease); }
+  .nav-links.open { transform: none; opacity: 1; pointer-events: auto; }
+  .nav-links a { padding: 14px 0; border: 0; border-bottom: 1px solid var(--line); }
+  .status { display: none; }
+  .hero { min-height: auto; padding-top: 60px; }
+  .hero h1 .outline { -webkit-text-stroke-width: 1px; }
+  .modal { padding: 0; place-items: end center; }
+  .modal-box { max-height: 92vh; border-radius: 0; }
+  .modal-head, .modal-body { padding-inline: 18px; }
+  .modal-foot { padding-inline: 18px; }
+  .tool .name { font-size: 18px; }
+  .gh-stat .v { font-size: 36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+  .reveal, .fade-up, .goth-name .ch, .loadout .tool { opacity: 1 !important; transform: none !important; filter: none !important; }
+  .sweep, .fog, #embers { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+<div class="scan" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<!-- Animated background: drifting fog + ember particle canvas -->
+<div class="fog" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas id="embers" aria-hidden="true"></canvas>
+<div class="sweep" aria-hidden="true"></div>
+
+<!-- Scroll progress + custom cursor -->
+<div class="progress" id="progress" aria-hidden="true"></div>
+<div class="cursor-dot" id="cDot" aria-hidden="true"></div>
+<div class="cursor-ring" id="cRing" aria-hidden="true"></div>
+
+<!-- Boot screen -->
+<div class="boot" id="boot" aria-hidden="true">
+  <div class="boot-inner">
+    <svg class="boot-skull"><use href="#skull"/></svg>
+    <div class="boot-lines" id="bootLines"></div>
+    <div class="boot-bar"><i id="bootBar"></i></div>
+  </div>
+</div>
+
+<!-- Reusable skull emblem (original design) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="skull" viewBox="0 0 64 64">
+    <path d="M32 5C18.7 5 9 14.4 9 27c0 7 3.2 12.2 7.5 15.2V50c0 2.2 1.8 4 4 4h3.2v-6h4v6h8.6v-6h4v6h3.2c2.2 0 4-1.8 4-4v-7.8C51.8 39.2 55 34 55 27 55 14.4 45.3 5 32 5z" fill="currentColor"/>
+    <path d="M17.5 27.5l6.5-3.5 6 4.5-2.5 6.5h-6.5z" fill="#070707"/>
+    <path d="M46.5 27.5l-6.5-3.5-6 4.5 2.5 6.5h6.5z" fill="#070707"/>
+    <path d="M32 36.5l-3 6h6z" fill="#070707"/>
+    <path d="M22.5 30.5l3-1.5 2.5 2-1 2.5h-3z" fill="#D90429"/>
+    <path d="M41.5 30.5l-3-1.5-2.5 2 1 2.5h3z" fill="#D90429"/>
+    <path d="M32 5v9M27 8l5 6 5-6" stroke="#070707" stroke-width="1.6" fill="none"/>
+  </symbol>
+</svg>
+
+<!-- ============================ NAV ============================ -->
+<header class="nav">
+  <div class="wrap">
+    <a href="#top" class="brand" aria-label="Home">
+      <svg><use href="#skull"/></svg>
+      <div><span id="brandName">KONNEKTOR</span><small id="brandSub">CO-OP // MODS</small></div>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#mods"><span>//</span> MODS</a>
+      <a href="#arsenal"><span>//</span> ARSENAL</a>
+      <a href="#github"><span>//</span> GITHUB</a>
+    </nav>
+    <div class="status"><span class="pulse"></span>STATUS: <b>ONLINE</b></div>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu"><i data-lucide="menu"></i></button>
+  </div>
+</header>
+
+<main id="top">
+<!-- ============================ HERO ============================ -->
+<section class="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="wrap">
+    <div class="hero-meta">
+      <span><i>■</i> <span id="metaHandle">@KONNEKTORHUN1</span></span>
+      <span><i>■</i> <span id="metaCount">— MODS</span></span>
+      <span><i>■</i> OPEN SOURCE</span>
+    </div>
+    <h1 class="goth-name">
+      <span class="glitch" data-text="Konnektor">Konnektor</span><span class="red">HUN</span>
+    </h1>
+    <div class="hero-goth">Making Co-op possible</div>
+
+    <div class="hero-row">
+      <div>
+        <p class="hero-sub" id="heroSub">Multiplayer mods for single-player games that were <strong>never meant to have it</strong>. Ripped open, reverse-engineered, stitched back together. Free and open source.</p>
+        <div class="terminal" aria-live="polite"><span class="prompt">root@konnektor:~$</span> <span id="typed"></span><span class="caret"></span></div>
+      </div>
+      <div class="cta-row">
+        <a href="#mods" class="btn btn-red">Explore Releases <i data-lucide="arrow-down-right"></i></a>
+        <a href="#" class="btn btn-ghost" id="heroGh" target="_blank" rel="noopener"><i data-lucide="github"></i> GitHub Profile</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="tapes" aria-hidden="true">
+    <div class="marquee tape-a"><div class="marquee-track" id="marquee"></div></div>
+    <div class="marquee tape-b"><div class="marquee-track rev" id="marquee2"></div></div>
+  </div>
+</section>
+
+<!-- ============================ MODS ============================ -->
+<section id="mods">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <div class="sec-label">01 // Releases</div>
+        <h2 class="sec-title">The <em>Mods</em></h2>
+      </div>
+      <div class="filters" id="filters" role="tablist" aria-label="Filter by game"></div>
+    </div>
+    <div class="bento" id="grid"></div>
+  </div>
+</section>
+
+<!-- ============================ ARSENAL ============================ -->
+<section id="arsenal">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <div class="sec-label">02 // Loadout</div>
+        <h2 class="sec-title">The <em>Arsenal</em></h2>
+      </div>
+      <p class="mono-dim" style="max-width:380px">What gets carried into every job. Languages, injectors, debuggers and a lot of patience.</p>
+    </div>
+    <div class="loadout reveal" id="loadout"></div>
+  </div>
+</section>
+
+<!-- ============================ GITHUB ============================ -->
+<section id="github">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <div class="sec-label">03 // Source</div>
+        <h2 class="sec-title">Read the <em>Code</em></h2>
+      </div>
+    </div>
+    <div class="gh reveal">
+      <div class="gh-card">
+        <svg class="skull-bg"><use href="#skull"/></svg>
+        <h3 id="ghName">KonnektorHUN1</h3>
+        <p>Every mod is open source. Read the code, open an issue when something breaks, send a pull request if you fix it first.</p>
+        <div class="actions">
+          <a class="btn btn-red" id="ghFollow" href="#" target="_blank" rel="noopener"><i data-lucide="github"></i> Open GitHub</a>
+          <a class="btn btn-ghost" id="ghIssues" href="#" target="_blank" rel="noopener"><i data-lucide="bug"></i> Report a Bug</a>
+        </div>
+      </div>
+      <div class="gh-stats">
+        <div class="gh-stat"><div class="v" id="statRepos">—</div><div class="k">Public Repos</div></div>
+        <div class="gh-stat"><div class="v" id="statStars">—</div><div class="k">Total Stars ★</div></div>
+        <div class="gh-stat"><div class="v" id="statDl">—</div><div class="k">Downloads ↓</div></div>
+        <div class="gh-stat"><div class="v" id="statMods">—</div><div class="k">Mods Listed</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============================ FOOTER ============================ -->
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div>
+        <div class="foot-sign">Konnektor</div>
+        <p>Made in the dark. Shipped for free.</p>
+      </div>
+      <div class="socials" id="socials"></div>
+    </div>
+    <div class="watermark" id="watermark">GREY TILL THE GRAVE</div>
+    <div class="foot-bot">
+      <span>© <span id="year"></span> KONNEKTOR // NOT AFFILIATED WITH ANY GAME PUBLISHER</span>
+      <span>BUILT BY HAND // NO TRACKERS</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ============================ MODAL ============================ -->
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="modal-bg" data-close></div>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal-head">
+      <button class="modal-close" data-close aria-label="Close"><i data-lucide="x"></i></button>
+      <div class="thumb-top" style="position:static" id="mTags"></div>
+      <h2 id="mTitle"></h2>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="install">Install</button>
+        <button class="tab" data-tab="changelog">Changelog</button>
+        <button class="tab" data-tab="deps">Dependencies</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="pane active" data-pane="install" id="pInstall"></div>
+      <div class="pane" data-pane="changelog" id="pLog"></div>
+      <div class="pane" data-pane="deps" id="pDeps"></div>
+    </div>
+    <div class="modal-foot" id="mFoot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   ███  EDIT HERE  ███
+   Everything on the page comes from CONFIG, MODS and ARSENAL below.
+   ===================================================================== */
+
+const CONFIG = {
+  name: "KONNEKTOR",
+  githubUser: "KonnektorHUN1",            // used for links + live stats
+  // Footer links. Leave a value as "" to hide that button.
+  socials: {
+    github:    "https://github.com/KonnektorHUN1",
+    discord:   "",                          // e.g. "https://discord.gg/xxxxxx"
+    nexusmods: "",                          // e.g. "https://www.nexusmods.com/users/123456"
+  },
+  // Lines typed out in the hero terminal.
+  terminal: [
+    "inject --target granny.exe --mod GrannyCoop.dll",
+    "sync --players 2 --doors --items --granny",
+    "patch dynamite --mgsv --coop  [in progress]",
+    "git push origin main --no-mercy",
+  ],
+  // Words in the scrolling ticker.
+  marquee: ["REVERSE ENGINEERING", "OPEN SOURCE", "NO MERCY", "CO-OP ANYTHING", "HARMONY PATCHES", "STEAM P2P", "BUILT AT 4AM"],
+};
+
+/* ---------------------------------------------------------------------
+   MODS
+   One object per mod. Copy a block, change the values, done.
+     id          unique slug (no spaces)
+     title       mod name
+     game        game name: filter buttons are built from this automatically
+     version     shown as a badge, e.g. "v2.4.1"
+     status      "live" | "wip"
+     featured    true = full-width hero card (use on one or two mods)
+     repo        "owner/name" on GitHub. Stars + downloads are fetched live.
+                 Leave "" for mods that aren't public yet.
+     site        the mod's own website ("" = button disabled)
+     image       thumbnail URL or path (e.g. "assets/granny.jpg"). "" = generated art.
+     stars/downloads  fallback numbers if the GitHub API can't be reached
+     install     { steps: [...], command: "text for the copy button", note: "" }
+     changelog   [ ["v1.0.0", "what changed"], ... ]  newest first
+     deps        [ ["Label", "Value", "optional link"], ... ]
+   --------------------------------------------------------------------- */
+const MODS = [
+  {
+    id: "granny-coop",
+    title: "Granny Co-op",
+    game: "Granny",
+    version: "v0.17.0",
+    status: "live",
+    featured: true,
+    repo: "KonnektorHUN1/granny-coop",
+    site: "https://konnektorhun1.github.io/granny-coop/",
+    image: "",
+    stars: 0,
+    downloads: 4,
+    desc: "Escape Granny's house with a friend. Two players, one house, one very angry grandmother. One-click installer.",
+    features: [
+      "Steam friend invites, or host / join by IP from the in-game lobby",
+      "Synced doors, locks, items, hiding spots and light sources",
+      "Granny hunts both players. The day ends only when everyone is caught",
+      "Animated human player model that crouches, looks and holds items",
+    ],
+    install: {
+      steps: [
+        "Close Granny.",
+        "Download <b>GrannyCoop-Setup.exe</b> from the latest release and run it, then click <b>Install</b>. Both players need it.",
+        "Start Granny from Steam and press <b>Play</b>.",
+        "Open the co-op lobby on the Options page: <b>INVITE FRIENDS</b>, or <b>HOST BY IP / JOIN</b>.",
+        "Manual install: drop the DLL from the zip into the game's Mods folder:",
+      ],
+      command: "Granny\\Mods\\GrannyCoop.dll",
+      note: "Windows SmartScreen may warn because the installer isn't code-signed. Click More info → Run anyway.",
+    },
+    changelog: [
+      ["v0.17.0", "Human player model: white, animated, real player height, standing on the floor. A player hiding under a bed is shown lying there."],
+      ["v0.16.3", "Revive locked off while in development. English one-click installer 1.1.0."],
+      ["v0.16.2", "No black screen when the host dies. Revive toggle (off by default)."],
+      ["v0.16.1", "Revive restores everything. Teammate's body on the floor. One revive per day."],
+      ["v0.16.0", "Revive, joint escape, POV spectating, Granny finishes her kill."],
+      ["v0.15.0", "Resync under packet loss. Own light source each."],
+      ["v0.14.0", "Dropped items for both players, sauna state, door tags."],
+      ["v0.13.0", "Generic world sync, hiding spots, doors play their own clips."],
+      ["v0.11.0", "In-game lobby with Steam friend invites and IP host/join."],
+      ["v0.10.0", "Shared death: the day ends only when every player is caught."],
+    ],
+    deps: [
+      ["Game", "Granny (Steam, PC) v1.3.5", "https://store.steampowered.com/app/962400/Granny/"],
+      ["Build", "buildid 26572705"],
+      ["Loader", "MelonLoader 0.7.3 (bundled)", "https://github.com/LavaGang/MelonLoader"],
+      ["Runtime", ".NET 6 (bundled)"],
+      ["Players", "2, both need the same version"],
+    ],
+  },
+  {
+    id: "mgsv-coop",
+    title: "MGSV Co-op",
+    game: "Metal Gear Solid V",
+    version: "v0.1.0-dev",
+    status: "wip",
+    featured: false,
+    repo: "",           // add "KonnektorHUN1/<repo>" once it's public
+    site: "",
+    image: "",
+    stars: 0,
+    downloads: 0,
+    desc: "Two-player co-op for The Phantom Pain, built on a modernized Dynamite. Infiltrate outposts together. Still in the lab.",
+    features: [
+      "Modernized Dynamite co-op core for the current Steam build",
+      "One-script session launcher that backs up your saves first",
+      "Join a friend's mission over Steam with V + ↑",
+    ],
+    install: {
+      steps: [
+        "Not released yet. Watch the GitHub profile for the first build.",
+        "When it lands: install to a separate test copy, so your real game folder stays untouched.",
+        "Start each session with the launcher script. It backs up saves and opens the Dynamite console:",
+      ],
+      command: "Start co-op session.cmd",
+      note: "Work in progress. If the game says Dynamite does not support this version, Steam updated the game and the mod needs an update.",
+    },
+    changelog: [
+      ["dev", "Dynamite modernized for the current Steam build. Session launcher with save backups. Logging kit for testing."],
+    ],
+    deps: [
+      ["Game", "Metal Gear Solid V: The Phantom Pain (Steam)"],
+      ["Core", "Dynamite (modernized)"],
+      ["Players", "2"],
+    ],
+  },
+
+  /* ---- TEMPLATE: copy this block, remove the comment markers, fill it in ----
+  {
+    id: "my-next-mod",
+    title: "My Next Mod",
+    game: "Cyberpunk 2077",
+    version: "v1.0.0",
+    status: "live",
+    featured: false,
+    repo: "KonnektorHUN1/my-next-mod",
+    site: "https://konnektorhun1.github.io/my-next-mod/",
+    image: "assets/my-next-mod.jpg",
+    stars: 0, downloads: 0,
+    desc: "One punchy sentence about what it does.",
+    features: ["Feature one", "Feature two", "Feature three"],
+    install: { steps: ["Step one", "Step two"], command: "path\\to\\copy", note: "" },
+    changelog: [["v1.0.0", "First release."]],
+    deps: [["Game", "Cyberpunk 2077 v2.1"], ["Loader", "Cyber Engine Tweaks"]],
+  },
+  ---------------------------------------------------------------------------- */
+];
+
+/* ---------------------------------------------------------------------
+   ARSENAL: tools and languages. level = 0-100 (bar on hover).
+   icon = any Lucide icon name: https://lucide.dev/icons
+   --------------------------------------------------------------------- */
+const ARSENAL = [
+  { name: "C#",                 kind: "Language",   icon: "hash",          level: 92 },
+  { name: "C++",                kind: "Language",   icon: "code-xml",      level: 70 },
+  { name: "Lua",                kind: "Language",   icon: "moon",          level: 65 },
+  { name: "Reverse Engineering",kind: "Discipline", icon: "scan-search",   level: 85 },
+  { name: "MelonLoader",        kind: "Mod Loader", icon: "syringe",       level: 90 },
+  { name: "Harmony",            kind: "Patching",   icon: "git-merge",     level: 88 },
+  { name: "Unity / IL",         kind: "Engine",     icon: "box",           level: 80 },
+  { name: "Steamworks P2P",     kind: "Netcode",    icon: "radio-tower",   level: 78 },
+  { name: "Cheat Engine",       kind: "Memory",     icon: "cpu",           level: 75 },
+  { name: "dnSpy / ILSpy",      kind: "Decompiler", icon: "file-search",   level: 86 },
+  { name: "ImGui",              kind: "UI",         icon: "layout-panel-top", level: 60 },
+  { name: "Git",                kind: "Ops",        icon: "git-branch",    level: 85 },
+];
+
+/* =====================================================================
+   ENGINE: no need to touch below this line
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? (n / 1e3).toFixed(1) + "K" : String(n);
+const icons = () => window.lucide && lucide.createIcons();
+const ghUrl = `https://github.com/${CONFIG.githubUser}`;
+let activeGame = "All";
+
+/* ---- static bits ---- */
+$("#year").textContent = new Date().getFullYear();
+$("#brandName").textContent = CONFIG.name;
+$("#metaHandle").textContent = "@" + CONFIG.githubUser.toUpperCase();
+$("#metaCount").textContent = `${MODS.length} MOD${MODS.length === 1 ? "" : "S"}`;
+["#heroGh", "#ghFollow"].forEach(s => $(s).href = ghUrl);
+$("#ghIssues").href = MODS.find(m => m.repo) ? `https://github.com/${MODS.find(m => m.repo).repo}/issues` : ghUrl;
+$("#ghName").textContent = CONFIG.githubUser;
+
+/* ---- marquee ---- */
+const mq = CONFIG.marquee.map((w, i) => `<span class="${i % 3 === 0 ? "hot" : ""}">${esc(w)}</span><span class="sep">//</span>`).join("");
+$("#marquee").innerHTML = mq + mq + mq + mq;
+$("#marquee2").innerHTML = [...CONFIG.marquee].reverse().map(w => `<span>${esc(w)}</span><span class="sep">✕</span>`).join("").repeat(4);
+
+/* ---- terminal typing ---- */
+(function typeLoop() {
+  const el = $("#typed"); let line = 0, ch = 0, del = false;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = CONFIG.terminal[0]; return; }
+  (function tick() {
+    const t = CONFIG.terminal[line];
+    el.textContent = t.slice(0, ch);
+    if (!del && ch < t.length) { ch++; return setTimeout(tick, 38 + Math.random() * 50); }
+    if (!del) { del = true; return setTimeout(tick, 1800); }
+    if (ch > 0) { ch--; return setTimeout(tick, 14); }
+    del = false; line = (line + 1) % CONFIG.terminal.length; setTimeout(tick, 300);
+  })();
+})();
+
+/* ---- filters ---- */
+function renderFilters() {
+  const games = ["All", ...new Set(MODS.map(m => m.game))];
+  $("#filters").innerHTML = games.map(g => {
+    const n = g === "All" ? MODS.length : MODS.filter(m => m.game === g).length;
+    return `<button class="chip ${g === activeGame ? "active" : ""}" data-game="${esc(g)}" role="tab" aria-selected="${g === activeGame}">${esc(g)} <span class="n">${String(n).padStart(2, "0")}</span></button>`;
+  }).join("");
+}
+$("#filters").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  activeGame = b.dataset.game; renderFilters(); renderGrid();
+});
+
+/* ---- cards ---- */
+function thumb(m) {
+  if (m.image) return `<div class="thumb-img" style="background-image:url('${esc(m.image)}')"></div>`;
+  // Short game names are shown whole; long ones as initials ("Metal Gear Solid V" -> "MGSV")
+  const word = m.game.length > 10 ? m.game.split(/\s+/).map(w => w[0]).join("").slice(0, 5) : m.game;
+  return `<div class="thumb-ph"><div class="stripes"></div><div class="orb"></div><div class="big">${esc(word)}</div></div>`;
+}
+function card(m, i) {
+  const repoUrl = m.repo ? `https://github.com/${m.repo}` : "";
+  return `
+  <article class="card ${m.featured && activeGame === "All" ? "featured" : ""}" data-id="${esc(m.id)}" tabindex="0" style="animation-delay:${i * 70}ms" aria-label="${esc(m.title)} details">
+    <div class="shine"></div>
+    <div class="thumb">
+      ${thumb(m)}
+      <div class="thumb-top">
+        <span class="tag game">${esc(m.game)}</span>
+        <span class="tag ver">${esc(m.version)}</span>
+        <span class="tag ${m.status === "wip" ? "wip" : "live"}">${m.status === "wip" ? "● In Dev" : "● Live"}</span>
+      </div>
+      <div class="thumb-bottom"><span>${m.repo ? esc(m.repo) : "PRIVATE // NOT RELEASED"}</span><span class="open-hint">DETAILS <i data-lucide="arrow-up-right"></i></span></div>
+    </div>
+    <div class="body">
+      <h3>${esc(m.title)}</h3>
+      <p class="desc">${esc(m.desc)}</p>
+      <ul class="feats">${m.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
+      <div class="metrics">
+        <div class="metric"><div class="k">Stars</div><div class="v"><span class="ic">★</span><span data-stars="${esc(m.id)}">${fmt(m.stars)}</span></div></div>
+        <div class="metric"><div class="k">Downloads</div><div class="v"><span class="ic">↓</span><span data-dl="${esc(m.id)}">${fmt(m.downloads)}</span></div></div>
+        <div class="metric"><div class="k">Version</div><div class="v">${esc(m.version)}</div></div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-ghost btn-sm" href="${repoUrl || "#"}" target="_blank" rel="noopener" ${repoUrl ? "" : 'aria-disabled="true"'}><i data-lucide="github"></i> GitHub Repo</a>
+        <a class="btn btn-red btn-sm" href="${esc(m.site) || "#"}" target="_blank" rel="noopener" ${m.site ? "" : 'aria-disabled="true"'}><i data-lucide="globe"></i> ${m.site ? "Visit Site" : "Coming Soon"}</a>
+      </div>
+    </div>
+  </article>`;
+}
+function renderGrid() {
+  const list = MODS.filter(m => activeGame === "All" || m.game === activeGame);
+  $("#grid").innerHTML = list.length ? list.map(card).join("") : `<div class="empty">NOTHING HERE YET // CHECK BACK</div>`;
+  icons();
+}
+$("#grid").addEventListener("click", e => {
+  if (e.target.closest("a")) return;              // buttons go straight to GitHub / the mod site
+  const c = e.target.closest(".card"); if (c) openModal(c.dataset.id);
+});
+$("#grid").addEventListener("keydown", e => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("card")) { e.preventDefault(); openModal(e.target.dataset.id); }
+});
+
+/* ---- modal ---- */
+const modal = $("#modal"); let lastFocus = null;
+function openModal(id) {
+  const m = MODS.find(x => x.id === id); if (!m) return;
+  lastFocus = document.activeElement;
+  const repoUrl = m.repo ? `https://github.com/${m.repo}` : "";
+  $("#mTags").innerHTML = `<span class="tag game">${esc(m.game)}</span><span class="tag ver">${esc(m.version)}</span><span class="tag ${m.status === "wip" ? "wip" : "live"}">${m.status === "wip" ? "● In Dev" : "● Live"}</span>`;
+  $("#mTitle").textContent = m.title;
+  const ins = m.install || { steps: [] };
+  $("#pInstall").innerHTML = `
+    <h4>Installation</h4>
+    <ol class="steps">${ins.steps.map(s => `<li><span>${s}</span></li>`).join("")}</ol>
+    ${ins.command ? `<h4>Path / Command</h4><div class="cmd"><code>${esc(ins.command)}</code><button class="copy" data-copy="${esc(ins.command)}"><i data-lucide="copy"></i> Copy</button></div>` : ""}
+    ${ins.note ? `<div class="note"><i data-lucide="triangle-alert"></i><span>${esc(ins.note)}</span></div>` : ""}`;
+  $("#pLog").innerHTML = `<h4>Changelog</h4><ul class="log">${(m.changelog || []).map(([v, t]) => `<li><b>${esc(v)}</b> ${esc(t)}</li>`).join("")}</ul>
+    ${repoUrl ? `<a class="btn btn-ghost btn-sm" style="margin-top:6px" href="${repoUrl}/releases" target="_blank" rel="noopener"><i data-lucide="history"></i> All Releases</a>` : ""}`;
+  $("#pDeps").innerHTML = `<h4>Requirements</h4><div class="deps">${(m.deps || []).map(([k, v, l]) => `<div class="dep"><div class="k">${esc(k)}</div>${l ? `<a class="v" href="${esc(l)}" target="_blank" rel="noopener">${esc(v)} <i data-lucide="external-link" style="width:13px;height:13px"></i></a>` : `<div class="v">${esc(v)}</div>`}</div>`).join("")}</div>`;
+  $("#mFoot").innerHTML = `
+    <a class="btn btn-ghost" href="${repoUrl || "#"}" target="_blank" rel="noopener" ${repoUrl ? "" : 'aria-disabled="true"'}><i data-lucide="github"></i> GitHub Repo</a>
+    <a class="btn btn-red" href="${esc(m.site) || "#"}" target="_blank" rel="noopener" ${m.site ? "" : 'aria-disabled="true"'}><i data-lucide="globe"></i> ${m.site ? "Visit Site" : "Coming Soon"}</a>`;
+  switchTab("install");
+  modal.classList.add("open"); modal.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  icons();
+  setTimeout(() => $(".modal-close").focus(), 50);
+}
+function closeModal() {
+  modal.classList.remove("open"); modal.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+  lastFocus && lastFocus.focus();
+}
+function switchTab(t) {
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("active", p.dataset.pane === t));
+}
+modal.addEventListener("click", e => {
+  if (e.target.closest("[data-close]")) return closeModal();
+  const tab = e.target.closest(".tab"); if (tab) return switchTab(tab.dataset.tab);
+  const cp = e.target.closest(".copy"); if (cp) copyText(cp.dataset.copy, cp);
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && modal.classList.contains("open")) closeModal(); });
+
+function copyText(text, btn) {
+  const done = () => {
+    btn.classList.add("ok"); btn.innerHTML = `<i data-lucide="check"></i> Copied`; icons();
+    toast("Copied to clipboard");
+    setTimeout(() => { btn.classList.remove("ok"); btn.innerHTML = `<i data-lucide="copy"></i> Copy`; icons(); }, 1600);
+  };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => fallback());
+  else fallback();
+  function fallback() { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); done(); }
+}
+let toastT; function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 1800); }
+
+/* ---- arsenal ---- */
+$("#loadout").innerHTML = ARSENAL.map((t, i) => `
+  <div class="tool" style="--i:${i}">
+    <div class="idx">${String(i + 1).padStart(2, "0")} //</div>
+    <div class="ic"><i data-lucide="${esc(t.icon)}"></i></div>
+    <div class="name">${esc(t.name)}</div>
+    <div class="kind">${esc(t.kind)}</div>
+    <div class="bar"><i data-level="${t.level}"></i></div>
+  </div>`).join("");
+
+/* ---- socials ---- */
+const SOCIAL_META = { github: ["github", "GitHub"], discord: ["message-circle", "Discord"], nexusmods: ["package", "NexusMods"] };
+$("#socials").innerHTML = Object.entries(CONFIG.socials).filter(([, url]) => url)
+  .map(([k, url]) => `<a class="social" href="${esc(url)}" target="_blank" rel="noopener"><i data-lucide="${SOCIAL_META[k]?.[0] || "link"}"></i> ${SOCIAL_META[k]?.[1] || esc(k)}</a>`).join("");
+
+/* ---- mobile menu ---- */
+$("#menuBtn").addEventListener("click", () => $("#navLinks").classList.toggle("open"));
+$("#navLinks").addEventListener("click", e => e.target.closest("a") && $("#navLinks").classList.remove("open"));
+
+/* ---- reveal on scroll + bars ---- */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add("in");
+  e.target.querySelectorAll?.("[data-level]").forEach(b => b.style.width = b.dataset.level + "%");
+  io.unobserve(e.target);
+}), { threshold: .12 });
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+/* ---- live GitHub stats (cached 30 min so we don't hit the API rate limit) ---- */
+async function gh(path) {
+  const key = "gh:" + path, hit = JSON.parse(sessionStorage.getItem(key) || "null");
+  if (hit && Date.now() - hit.t < 18e5) return hit.d;
+  const r = await fetch("https://api.github.com/" + path); if (!r.ok) throw new Error(r.status);
+  const d = await r.json(); sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d })); return d;
+}
+function countUp(el, to) {
+  if (!el) return; const start = performance.now(), from = 0, dur = 1100;
+  (function f(now) { const p = Math.min(1, (now - start) / dur), v = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3))); el.textContent = fmt(v); if (p < 1) requestAnimationFrame(f); })(start);
+}
+async function loadStats() {
+  let totalStars = 0, totalDl = 0;
+  await Promise.all(MODS.map(async m => {
+    if (!m.repo) { totalStars += m.stars; totalDl += m.downloads; return; }
+    try {
+      const [repo, rels] = await Promise.all([gh(`repos/${m.repo}`), gh(`repos/${m.repo}/releases?per_page=100`)]);
+      m.stars = repo.stargazers_count;
+      m.downloads = rels.reduce((a, r) => a + r.assets.reduce((b, x) => b + x.download_count, 0), 0) || m.downloads;
+    } catch { /* keep fallback numbers */ }
+    totalStars += m.stars; totalDl += m.downloads;
+    document.querySelectorAll(`[data-stars="${m.id}"]`).forEach(el => countUp(el, m.stars));
+    document.querySelectorAll(`[data-dl="${m.id}"]`).forEach(el => countUp(el, m.downloads));
+  }));
+  countUp($("#statStars"), totalStars); countUp($("#statDl"), totalDl); countUp($("#statMods"), MODS.length);
+  try { const u = await gh(`users/${CONFIG.githubUser}`); countUp($("#statRepos"), u.public_repos); }
+  catch { $("#statRepos").textContent = "—"; }
+}
+
+/* =====================================================================
+   MOTION LAYER
+   ===================================================================== */
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const finePointer = matchMedia("(pointer: fine)").matches;
+const mouse = { x: innerWidth / 2, y: innerHeight / 2, active: false };
+addEventListener("pointermove", e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true; }, { passive: true });
+
+/* ---- hero name: split into letters so they can drop in one by one ---- */
+(function splitName() {
+  let d = 0;
+  document.querySelectorAll(".goth-name > span").forEach(span => {
+    span.innerHTML = [...span.textContent].map(c => `<span class="ch" style="--d:${d++}">${esc(c)}</span>`).join("");
+  });
+  document.querySelectorAll(".hero-goth, .hero-sub, .terminal, .cta-row, .hero-meta").forEach((el, i) => {
+    el.classList.add("fade-up"); el.style.animationDelay = (0.7 + i * 0.12) + "s";
+  });
+})();
+
+/* ---- boot screen ---- */
+function bootSequence(done) {
+  const boot = $("#boot");
+  if (reduceMotion || sessionStorage.getItem("booted")) { boot.remove(); return done(); }
+  const lines = [
+    ["mounting /dev/konnektor", ""], ["loading mod index", ""], [`found ${MODS.length} mods`, "ok"],
+    ["handshake: github api", ""], ["access granted", "ok"],
+  ];
+  let i = 0;
+  (function next() {
+    if (i < lines.length) {
+      const [t, c] = lines[i++];
+      $("#bootLines").insertAdjacentHTML("beforeend", `<div class="${c}">${t}</div>`);
+      $("#bootBar").style.width = (i / lines.length * 100) + "%";
+      return setTimeout(next, 170 + Math.random() * 120);
+    }
+    setTimeout(() => {
+      boot.classList.add("done"); sessionStorage.setItem("booted", "1");
+      done(); setTimeout(() => boot.remove(), 1000);
+    }, 250);
+  })();
+}
+
+/* ---- ember particle background ---- */
+(function embers() {
+  const cv = $("#embers"), ctx = cv.getContext("2d");
+  let W, H, DPR, parts = [];
+  const COUNT = () => Math.min(140, Math.round(innerWidth * innerHeight / 11000));
+  function resize() {
+    DPR = Math.min(devicePixelRatio || 1, 2);
+    W = cv.width = innerWidth * DPR; H = cv.height = innerHeight * DPR;
+    parts = Array.from({ length: COUNT() }, () => spawn(true));
+  }
+  function spawn(anywhere) {
+    const hot = Math.random() < .7;
+    return {
+      x: Math.random() * W, y: anywhere ? Math.random() * H : H + 20 * DPR,
+      r: (Math.random() * 1.8 + .4) * DPR, vy: -(Math.random() * .6 + .2) * DPR,
+      vx: 0, sway: Math.random() * Math.PI * 2, swaySp: Math.random() * .02 + .005,
+      life: Math.random() * .6 + .4,
+      c: hot ? [255, 30 + Math.random() * 60 | 0, 30] : [180, 180, 180],
+    };
+  }
+  let lines = [];
+  function frame() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "lighter";
+    const mx = mouse.x * DPR, my = mouse.y * DPR;
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      p.sway += p.swaySp;
+      // push embers away from the cursor
+      const dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy, R = 140 * DPR;
+      if (mouse.active && d2 < R * R) { const f = (1 - Math.sqrt(d2) / R) * .9; p.vx += dx / Math.sqrt(d2 + 1) * f; p.y += dy / Math.sqrt(d2 + 1) * f; }
+      p.vx *= .94;
+      p.x += Math.sin(p.sway) * .35 * DPR + p.vx; p.y += p.vy;
+      const a = Math.max(0, Math.min(1, p.y / H)) * p.life;
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4);
+      g.addColorStop(0, `rgba(${p.c[0]},${p.c[1]},${p.c[2]},${a})`);
+      g.addColorStop(1, `rgba(${p.c[0]},${p.c[1]},${p.c[2]},0)`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 4, 0, 7); ctx.fill();
+      if (p.y < -20 || p.x < -40 || p.x > W + 40) parts[i] = spawn(false);
+    }
+    // faint red threads between embers near the cursor
+    ctx.globalCompositeOperation = "source-over";
+    if (mouse.active) {
+      ctx.lineWidth = DPR * .6;
+      const near = parts.filter(p => (p.x - mx) ** 2 + (p.y - my) ** 2 < (220 * DPR) ** 2);
+      for (let i = 0; i < near.length; i++) for (let j = i + 1; j < near.length; j++) {
+        const a = near[i], b = near[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < 110 * DPR) { ctx.strokeStyle = `rgba(217,4,41,${(1 - d / (110 * DPR)) * .35})`; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  resize(); addEventListener("resize", resize);
+  if (!reduceMotion) requestAnimationFrame(frame);
+})();
+
+/* ---- custom cursor (mouse only) ---- */
+if (finePointer && !reduceMotion) {
+  document.body.classList.add("has-cursor");
+  const dot = $("#cDot"), ring = $("#cRing"); let rx = mouse.x, ry = mouse.y;
+  (function loop() {
+    rx += (mouse.x - rx) * .18; ry += (mouse.y - ry) * .18;
+    dot.style.transform = `translate(${mouse.x}px,${mouse.y}px)`;
+    ring.style.transform = `translate(${rx}px,${ry}px)`;
+    requestAnimationFrame(loop);
+  })();
+  document.addEventListener("pointerover", e => ring.classList.toggle("hot", !!e.target.closest("a, button, .card, .chip, .tool")));
+}
+
+/* ---- scroll: progress bar, marquee skew, hero parallax ---- */
+let lastY = scrollY, skew = 0;
+(function scrollLoop() {
+  const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+  $("#progress").style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+  skew += ((y - lastY) * .25 - skew) * .12; lastY = y;
+  const tapes = $(".tapes"); if (tapes) tapes.style.setProperty("--skew", Math.max(-12, Math.min(12, skew)).toFixed(2) + "deg");
+  const hero = $(".goth-name");
+  if (hero && !reduceMotion) {
+    const px = (mouse.x / innerWidth - .5) * 18, py = (mouse.y / innerHeight - .5) * 10;
+    hero.style.transform = `translate(${px}px, ${py + y * .25}px)`;
+    hero.style.opacity = Math.max(0, 1 - y / 700);
+  }
+  requestAnimationFrame(scrollLoop);
+})();
+
+/* ---- text scramble on section labels/titles when they scroll in ---- */
+const GLYPHS = "!<>-_\\/[]{}—=+*^?#01ΔΞ█▓▒░";
+function scramble(el) {
+  const nodes = []; const walk = n => n.nodeType === 3 ? n.textContent.trim() && nodes.push(n) : n.childNodes.forEach(walk); walk(el);
+  nodes.forEach(n => {
+    const final = n.textContent; let f = 0; const total = 22;
+    (function step() {
+      n.textContent = [...final].map((c, i) => c === " " || f / total > i / final.length ? c : GLYPHS[Math.random() * GLYPHS.length | 0]).join("");
+      if (f++ < total) requestAnimationFrame(step); else n.textContent = final;
+    })();
+  });
+}
+const scrIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { scramble(e.target); scrIO.unobserve(e.target); } }), { threshold: .6 });
+if (!reduceMotion) document.querySelectorAll(".sec-label, .sec-title, .gh-card h3").forEach(el => scrIO.observe(el));
+
+/* ---- 3D tilt + cursor sheen on cards (event delegation, works after re-render) ---- */
+if (finePointer && !reduceMotion) {
+  $("#grid").addEventListener("pointermove", e => {
+    const c = e.target.closest(".card"); if (!c) return;
+    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    const max = c.classList.contains("featured") ? 3 : 6;
+    c.style.setProperty("--ry", ((x - .5) * max * 2).toFixed(2) + "deg");
+    c.style.setProperty("--rx", ((.5 - y) * max * 2).toFixed(2) + "deg");
+    c.style.setProperty("--mx", x * 100 + "%"); c.style.setProperty("--my", y * 100 + "%");
+  });
+  $("#grid").addEventListener("pointerout", e => {
+    const c = e.target.closest(".card"); if (!c || c.contains(e.relatedTarget)) return;
+    c.style.setProperty("--rx", "0deg"); c.style.setProperty("--ry", "0deg");
+  });
+
+  /* magnetic buttons */
+  document.addEventListener("pointermove", e => {
+    document.querySelectorAll(".btn:not(.btn-sm), .social, .chip").forEach(b => {
+      const r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const dx = e.clientX - cx, dy = e.clientY - cy, d = Math.hypot(dx, dy);
+      b.style.transform = d < 90 ? `translate(${dx * .25}px, ${dy * .3}px)` : "";
+    });
+  }, { passive: true });
+}
+
+/* ---- occasional whole-screen glitch ---- */
+if (!reduceMotion) (function glitchLater() {
+  setTimeout(() => {
+    if (!modal.classList.contains("open")) { document.body.classList.add("glitching"); setTimeout(() => document.body.classList.remove("glitching"), 300); }
+    glitchLater();
+  }, 9000 + Math.random() * 9000);
+})();
+
+/* ---- boot ---- */
+bootSequence(() => {
+  document.querySelector(".goth-name").classList.add("go");
+  document.querySelectorAll(".fade-up").forEach(el => el.classList.add("go"));
+});
+renderFilters(); renderGrid(); icons(); loadStats();
+</script>
+</body>
+</html>
