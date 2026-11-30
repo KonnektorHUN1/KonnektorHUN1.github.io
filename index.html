@@ -449,6 +449,8 @@ footer { border-top: 1px solid var(--line); padding: 70px 0 40px; position: rela
 .cursor-ring { width: 36px; height: 36px; margin: -18px 0 0 -18px; border: 1px solid rgba(240,240,240,.35); }
 .cursor-ring.hot { width: 64px; height: 64px; margin: -32px 0 0 -32px; border-color: var(--blood-hot); background: rgba(217,4,41,.08); }
 body.has-cursor .cursor-dot, body.has-cursor .cursor-ring { opacity: 1; }
+/* Hide the system cursor everywhere while the custom one is active (mouse users only) */
+body.has-cursor, body.has-cursor * { cursor: none !important; }
 
 /* ============================================================
    HERO MOTION
@@ -847,7 +849,7 @@ const MODS = [
     game: "Metal Gear Solid V",
     version: "Field Test",
     status: "wip",
-    featured: false,
+    featured: true,
     repo: "KonnektorHUN1/mgsv-turned-coop",
     site: "https://konnektorhun1.github.io/mgsv-turned-coop/",
     image: "",
@@ -984,7 +986,7 @@ function thumb(m) {
 function card(m, i) {
   const repoUrl = m.repo ? `https://github.com/${m.repo}` : "";
   return `
-  <article class="card ${m.featured && activeGame === "All" ? "featured" : ""}" data-id="${esc(m.id)}" tabindex="0" style="animation-delay:${i * 70}ms" aria-label="${esc(m.title)} details">
+  <article class="card ${m.featured ? "featured" : ""}" data-id="${esc(m.id)}" tabindex="0" style="animation-delay:${i * 70}ms" aria-label="${esc(m.title)} details">
     <div class="shine"></div>
     <div class="thumb">
       ${thumb(m)}
